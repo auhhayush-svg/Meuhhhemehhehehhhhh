@@ -1,0 +1,819 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dreamy Planet Memories</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { overflow: hidden; background: #000; font-family: 'Georgia', serif; }
+        #canvas-container { width: 100vw; height: 100vh; }
+        
+        #heaven-interior {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, #FFF8DC 0%, #FFE4B5 20%, #FFEFD5 40%, #FFDAB9 60%, #FFF0F5 80%, #E6E6FA 100%);
+            animation: fadeIn 2s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        #heaven-title {
+            font-size: 2.8em;
+            color: #9370DB;
+            text-shadow: 3px 3px 6px rgba(147, 112, 219, 0.6);
+            margin: 30px 0 20px;
+            animation: floatTitle 4s ease-in-out infinite;
+            text-align: center;
+        }
+        
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+        
+        .floating-hearts {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        .floating-heart {
+            position: absolute;
+            font-size: 2em;
+            animation: floatHeart 8s ease-in-out infinite;
+            opacity: 0.6;
+        }
+        
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-100px) rotate(180deg); opacity: 0.3; }
+        }
+        
+        #memory-book-container {
+            position: relative;
+            width: 90vw;
+            max-width: 700px;
+            min-height: 55vh;
+            max-height: 60vh;
+            margin: 10px;
+            perspective: 1000px;
+        }
+        
+        #memory-book {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFE4C4 0%, #FFDAB9 50%, #FFEFD5 100%);
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(139, 69, 19, 0.4),
+                        inset 0 0 60px rgba(255, 215, 0, 0.2),
+                        0 0 0 8px rgba(255, 215, 0, 0.3),
+                        0 0 0 12px rgba(218, 165, 32, 0.2);
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            animation: bookGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes bookGlow {
+            0% { box-shadow: 0 15px 40px rgba(139, 69, 19, 0.4), inset 0 0 60px rgba(255, 215, 0, 0.2); }
+            100% { box-shadow: 0 15px 40px rgba(147, 112, 219, 0.5), inset 0 0 80px rgba(255, 215, 0, 0.3); }
+        }
+        
+        .memory-item {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF8DC 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15),
+                        inset 0 0 30px rgba(255, 255, 255, 0.5);
+            animation: slideIn 0.6s ease-out;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            transform: rotate(-1deg);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .memory-item:hover {
+            transform: rotate(0deg) scale(1.02);
+            box-shadow: 0 8px 30px rgba(147, 112, 219, 0.4);
+        }
+        
+        .memory-item:nth-child(even) {
+            transform: rotate(1deg);
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px) rotate(-5deg); }
+            to { opacity: 1; transform: translateX(0) rotate(-1deg); }
+        }
+        
+        .memory-photo {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #FFB6C1, #DDA0DD, #FFE4B5, #98FB98);
+            background-size: 400% 400%;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            animation: gradientShift 8s ease infinite;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .memory-item img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255, 215, 0, 0.5);
+        }
+        
+        .memory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .memory-title {
+            color: #9370DB;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(147, 112, 219, 0.3);
+        }
+        
+        .memory-emoji {
+            font-size: 2em;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .memory-date {
+            color: #8B4513;
+            font-size: 0.95em;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+        
+        .memory-text {
+            color: #5D4037;
+            font-size: 1.15em;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        
+        .memory-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            background: linear-gradient(135deg, #FFB6C1, #DDA0DD);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        #upload-section {
+            margin: 20px;
+            text-align: center;
+        }
+        
+        #upload-btn {
+            background: linear-gradient(135deg, #9370DB 0%, #DDA0DD 50%, #FFB6C1 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-size: 1.4em;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(147, 112, 219, 0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: pulseBtn 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 25px rgba(147, 112, 219, 0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 35px rgba(147, 112, 219, 0.7); }
+        }
+        
+        #back-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FF69B4 0%, #FFB6C1 50%, #FFC0CB 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+            z-index: 100;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        #back-btn:hover {
+            transform: translateX(-50%) translateY(-5px);
+            box-shadow: 0 12px 35px rgba(255, 105, 180, 0.7);
+        }
+        
+        #file-input {
+            display: none;
+        }
+        
+        .sparkle {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            animation: sparkle 3s ease-in-out infinite;
+            pointer-events: none;
+            box-shadow: 0 0 10px #FFD700;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+        
+        #instructions {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+            text-align: center;
+            pointer-events: none;
+            animation: pulse 2s ease-in-out infinite;
+            background: rgba(0,0,0,0.3);
+            padding: 15px 25px;
+            border-radius: 25px;
+            backdrop-filter: blur(5px);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        .rainbow-border {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 5px;
+            background: linear-gradient(90deg, #FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #9400D3, #FF0000);
+            background-size: 400% 100%;
+            animation: rainbow 3s linear infinite;
+            z-index: 1000;
+        }
+        
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+        
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #9370DB, #FFB6C1);
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div id="instructions">🖐️ Swipe to rotate planet • 👆 Tap to enter heaven</div>
+    
+    <div id="heaven-interior">
+        <div class="rainbow-border"></div>
+        
+        <h1 id="heaven-title">✨ Our Beautiful Book of Memories ✨</h1>
+        
+        <div class="floating-hearts">
+            <div class="floating-heart" style="left: 5%; top: 20%; animation-delay: 0s;">💖</div>
+            <div class="floating-heart" style="left: 15%; top: 60%; animation-delay: 1s;">💗</div>
+            <div class="floating-heart" style="left: 85%; top: 30%; animation-delay: 2s;">💕</div>
+            <div class="floating-heart" style="left: 75%; top: 70%; animation-delay: 3s;">💓</div>
+            <div class="floating-heart" style="left: 50%; top: 15%; animation-delay: 4s;">💝</div>
+        </div>
+        
+        <div id="memory-book-container">
+            <div id="memory-book">
+                <!-- Memory 1 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Our First Meeting 🌸</span>
+                        <span class="memory-emoji">👫</span>
+                    </div>
+                    <div class="memory-photo">💑</div>
+                    <div class="memory-date">✨ The day everything changed...</div>
+                    <p class="memory-text">The moment our eyes met, time stood still. The world seemed to glow with warmth and infinite possibility. Every smile, every word - absolutely perfect in its own beautiful way. I knew in that instant that you were someone truly special.</p>
+                    <div class="memory-tags">
+                        <span class="tag">💕 Love</span>
+                        <span class="tag">✨ Magic</span>
+                        <span class="tag">🌟 Destiny</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 2 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Under the Stars 💫</span>
+                        <span class="memory-emoji">🌙</span>
+                    </div>
+                    <div class="memory-photo">🌠</div>
+                    <div class="memory-date">✨ A magical night we'll never forget...</div>
+                    <p class="memory-text">That enchanting night when we counted stars together, laughed at constellations, and I realized you're the brightest, most beautiful star in my entire sky. The universe aligned just for us.</p>
+                    <div class="memory-tags">
+                        <span class="tag">🌙 Romance</span>
+                        <span class="tag">✨ Magic</span>
+                        <span class="tag">💫 Dreams</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 3 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Rainbow Moments 🌈</span>
+                        <span class="memory-emoji">🌊</span>
+                    </div>
+                    <div class="memory-photo">🎠</div>
+                    <div class="memory-date">✨ Every challenge became beautiful...</div>
+                    <p class="memory-text">Every challenge we faced together transformed into a rainbow of growth and deeper understanding. Through storms and sunshine, we learned that together we can weather anything and come out stronger.</p>
+                    <div class="memory-tags">
+                        <span class="tag">🌈 Growth</span>
+                        <span class="tag">💪 Strength</span>
+                        <span class="tag">🤝 Together</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 4 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Dancing in the Rain 💃</span>
+                        <span class="memory-emoji">🎵</span>
+                    </div>
+                    <div class="memory-photo">💦</div>
+                    <div class="memory-date">✨ Spontaneous beautiful moments...</div>
+                    <p class="memory-text">That unexpected afternoon when it started raining and we just... danced! No cares, no worries, just pure joy and laughter. The world could have ended and we wouldn't have noticed.</p>
+                    <div class="memory-tags">
+                        <span class="tag">🎉 Joy</span>
+                        <span class="tag">💃 Dance</span>
+                        <span class="tag">🌧️ Spontaneous</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 5 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Coffee & Conversations ☕</span>
+                        <span class="memory-emoji">🥐</span>
+                    </div>
+                    <div class="memory-photo">🧁</div>
+                    <div class="memory-date">✨ The simple moments matter most...</div>
+                    <p class="memory-text">Sunday mornings spent over coffee and pastries, talking for hours about everything and nothing. Those quiet moments became the foundation of something truly extraordinary.</p>
+                    <div class="memory-tags">
+                        <span class="tag">☕ Cozy</span>
+                        <span class="tag">💬 Deep Talks</span>
+                        <span class="tag">💝 Intimacy</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 6 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Adventure Time 🗺️</span>
+                        <span class="memory-emoji">🎒</span>
+                    </div>
+                    <div class="memory-photo">🏔️</div>
+                    <div class="memory-date">✨ Exploring the world together...</div>
+                    <p class="memory-text">Every trip, every adventure, every new place we discovered together. Whether it was a grand journey or a hidden gem in our city, each one became a cherished chapter in our story.</p>
+                    <div class="memory-tags">
+                        <span class="tag">🗺️ Adventure</span>
+                        <span class="tag">📸 Memories</span>
+                        <span class="tag">💑 Together</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 7 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">First Date Butterflies 🦋</span>
+                        <span class="memory-emoji">💫</span>
+                    </div>
+                    <div class="memory-photo">🌹</div>
+                    <div class="memory-date">✨ Nervousness that turned into magic...</div>
+                    <p class="memory-text">The butterflies in my stomach, the carefully chosen outfit, the rehearsed conversations... all melting away the moment you smiled. That evening became the first page of our beautiful story.</p>
+                    <div class="memory-tags">
+                        <span class="tag">💕 Romance</span>
+                        <span class="tag">🌹 Special</span>
+                        <span class="tag">✨ Magic</span>
+                    </div>
+                </div>
+                
+                <!-- Memory 8 -->
+                <div class="memory-item">
+                    <div class="memory-header">
+                        <span class="memory-title">Sunset Dreams 🌅</span>
+                        <span class="memory-emoji">🌄</span>
+                    </div>
+                    <div class="memory-photo">🌇</div>
+                    <div class="memory-date">✨ Watching the world transform...</div>
+                    <p class="memory-text">Those perfect evenings watching the sunset together, planning our dreams, and knowing that as long as we're together, every tomorrow would be beautiful. The golden light matched the warmth in my heart.</p>
+                    <div class="memory-tags">
+                        <span class="tag">🌅 Dreams</span>
+                        <span class="tag">💑 Future</span>
+                        <span class="tag">✨ Hope</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="upload-section">
+            <button id="upload-btn">📷 Add Your Beautiful Memories</button>
+            <input type="file" id="file-input" accept="image/*" multiple>
+        </div>
+        
+        <button id="back-btn">← Return to Planet 🌍</button>
+        
+        <div class="sparkle" style="top: 15%; left: 8%; animation-delay: 0s;"></div>
+        <div class="sparkle" style="top: 25%; left: 88%; animation-delay: 0.5s;"></div>
+        <div class="sparkle" style="top: 55%; left: 12%; animation-delay: 1s;"></div>
+        <div class="sparkle" style="top: 75%; left: 82%; animation-delay: 1.5s;"></div>
+        <div class="sparkle" style="top: 35%; left: 55%; animation-delay: 0.8s;"></div>
+        <div class="sparkle" style="top: 65%; left: 45%; animation-delay: 2s;"></div>
+        <div class="sparkle" style="top: 85%; left: 25%; animation-delay: 2.5s;"></div>
+    </div>
+    
+    <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        const bgCanvas = document.createElement('canvas');
+        bgCanvas.width = bgCanvas.height = 512;
+        const bgCtx = bgCanvas.getContext('2d');
+        const grad = bgCtx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#1a0a2e');
+        grad.addColorStop(0.25, '#2d1b4e');
+        grad.addColorStop(0.5, '#4a1a4a');
+        grad.addColorStop(0.75, '#2d1b4e');
+        grad.addColorStop(1, '#1a0a2e');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, 512, 512);
+        scene.background = new THREE.CanvasTexture(bgCanvas);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 35);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        const composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, camera));
+        composer.addPass(new UnrealBloomPass(
+            new THREE.Vector2(window.innerWidth, window.innerHeight),
+            0.7, 0.35, 0.45
+        ));
+
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = new Float32Array(500 * 3);
+        for (let i = 0; i < 500 * 3; i++) starPos[i] = (Math.random() - 0.5) * 150;
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xFFFFFF, size: 0.35, transparent: true, opacity: 0.6 })));
+
+        const planetGroup = new THREE.Group();
+        scene.add(planetGroup);
+
+        const planet = new THREE.Mesh(
+            new THREE.SphereGeometry(5, 64, 64),
+            new THREE.MeshStandardMaterial({
+                color: 0xDDA0DD,
+                emissive: 0xFF69B4,
+                emissiveIntensity: 0.25,
+                roughness: 0.45,
+                metalness: 0.25
+            })
+        );
+        planet.name = 'planet';
+        planetGroup.add(planet);
+
+        const glow = new THREE.Mesh(
+            new THREE.SphereGeometry(5.5, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0xFFB6C1, transparent: true, opacity: 0.18, side: THREE.BackSide })
+        );
+        planetGroup.add(glow);
+
+        const ring = new THREE.Mesh(
+            new THREE.RingGeometry(6.5, 9.5, 64),
+            new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = Math.PI / 2.3;
+        planetGroup.add(ring);
+
+        function createHeartTex() {
+            const c = document.createElement('canvas');
+            c.width = c.height = 64;
+            const x = c.getContext('2d');
+            x.beginPath();
+            x.moveTo(32, 52);
+            x.bezierCurveTo(32, 50, 8, 32, 8, 20);
+            x.bezierCurveTo(8, 10, 16, 6, 32, 18);
+            x.bezierCurveTo(48, 6, 56, 10, 56, 20);
+            x.bezierCurveTo(56, 32, 32, 50, 32, 52);
+            x.closePath();
+            x.fillStyle = '#FFB6C1';
+            x.fill();
+            x.strokeStyle = '#FF69B4';
+            x.lineWidth = 2;
+            x.stroke();
+            return new THREE.CanvasTexture(c);
+        }
+
+        const heartTex = createHeartTex();
+        const hearts = [];
+
+        class Heart {
+            constructor() {
+                this.mesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, opacity: 0.45 }));
+                this.reset(true);
+                this.mesh.scale.set(2.2, 2.2, 1);
+                scene.add(this.mesh);
+            }
+            reset(randomX = false) {
+                this.x = randomX ? (Math.random() - 0.5) * 85 : -55;
+                this.y = (Math.random() - 0.5) * 28;
+                this.z = (Math.random() - 0.5) * 18;
+                this.speed = 0.035 + Math.random() * 0.055;
+                this.scale = 1.2 + Math.random() * 1.6;
+            }
+            update() {
+                this.x += this.speed;
+                if (this.x > 55) this.reset();
+                this.mesh.position.set(this.x, this.y, this.z);
+                this.mesh.scale.set(this.scale, this.scale, 1);
+            }
+        }
+
+        for (let i = 0; i < 70; i++) hearts.push(new Heart());
+
+        const house = new THREE.Group();
+        house.position.set(-20, 10, -10);
+        scene.add(house);
+
+        house.add(new THREE.Mesh(new THREE.BoxGeometry(2.5, 2, 2), new THREE.MeshStandardMaterial({ color: 0xF5DEB3 })));
+        const hRoof = new THREE.Mesh(new THREE.ConeGeometry(2, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0x8B4513 }));
+        hRoof.position.y = 1.6;
+        hRoof.rotation.y = Math.PI / 4;
+        house.add(hRoof);
+
+        [0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00].forEach((col, i) => {
+            const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshStandardMaterial({ color: col }));
+            const ang = (i / 4) * Math.PI * 2;
+            b.position.set(Math.cos(ang) * 1.2, 2.5 + Math.sin(ang), Math.sin(ang) * 0.5);
+            house.add(b);
+        });
+
+        const castle = new THREE.Group();
+        castle.position.set(20, 8, -12);
+        scene.add(castle);
+
+        const cloudBase = new THREE.Mesh(new THREE.SphereGeometry(4, 32, 32), new THREE.MeshStandardMaterial({ color: 0xFFF0F5, transparent: true, opacity: 0.7 }));
+        cloudBase.scale.y = 0.35;
+        castle.add(cloudBase);
+
+        [[0, 1.5, 0, 3.5, 1], [-1.5, 1.2, 0, 2.8, 0.75], [1.5, 1.2, 0, 2.8, 0.75]].forEach(([x, y, z, h, r]) => {
+            castle.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), new THREE.MeshStandardMaterial({ color: 0xDDA0DD }))).position.set(x, y + h / 2, z);
+            castle.add(new THREE.Mesh(new THREE.ConeGeometry(r * 1.2, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0x9370DB }))).position.set(x, y + h + 0.75, z);
+        });
+
+        scene.add(new THREE.AmbientLight(0x404040, 1));
+        scene.add(new THREE.PointLight(0xFF69B4, 1.3, 50));
+        scene.add(new THREE.DirectionalLight(0xFFFFFF, 0.45));
+
+        let isDragging = false;
+        let previousMouseX = 0;
+        let targetRotationY = 0;
+        let autoRotate = true;
+        let touchStartX = 0;
+        let isTouch = false;
+
+        renderer.domElement.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            previousMouseX = e.clientX;
+            autoRotate = false;
+        });
+
+        renderer.domElement.addEventListener('mouseup', () => {
+            isDragging = false;
+            setTimeout(() => { autoRotate = true; }, 3000);
+        });
+
+        renderer.domElement.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const deltaX = e.clientX - previousMouseX;
+                targetRotationY += deltaX * 0.01;
+                previousMouseX = e.clientX;
+            }
+        });
+
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            isTouch = true;
+            touchStartX = e.touches[0].clientX;
+            autoRotate = false;
+        });
+
+        renderer.domElement.addEventListener('touchend', () => {
+            isTouch = false;
+            setTimeout(() => { autoRotate = true; }, 3000);
+        });
+
+        renderer.domElement.addEventListener('touchmove', (e) => {
+            if (isTouch) {
+                e.preventDefault();
+                const deltaX = e.touches[0].clientX - touchStartX;
+                targetRotationY += deltaX * 0.015;
+                touchStartX = e.touches[0].clientX;
+            }
+        }, { passive: false });
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let canClick = true;
+
+        function onMouseClick(event) {
+            if (!canClick) return;
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(planet);
+            if (intersects.length > 0) enterHeaven();
+        }
+
+        function onTouchEnd(event) {
+            if (!canClick) return;
+            const touch = event.changedTouches[0];
+            mouse.x = (touch.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(planet);
+            if (intersects.length > 0) enterHeaven();
+        }
+
+        renderer.domElement.addEventListener('click', onMouseClick);
+        renderer.domElement.addEventListener('touchend', onTouchEnd);
+
+        function enterHeaven() {
+            canClick = false;
+            container.style.transition = 'opacity 0.8s';
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.style.display = 'none';
+                document.getElementById('heaven-interior').style.display = 'flex';
+            }, 800);
+        }
+
+        document.getElementById('back-btn').addEventListener('click', () => {
+            document.getElementById('heaven-interior').style.display = 'none';
+            container.style.display = 'block';
+            setTimeout(() => {
+                container.style.opacity = '1';
+                canClick = true;
+            }, 50);
+        });
+
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInput = document.getElementById('file-input');
+        const memoryBook = document.getElementById('memory-book');
+
+        const memoryTitles = ['✨ Special Moment ✨', '💖 Beautiful Memory 💖', '🌟 Precious Time 🌟', '💕 Lovely Moment 💕', '✨ Perfect Day ✨'];
+        const emojis = ['🎉', '💝', '🌈', '💫', '🦋', '🌸', '🎀', '🌺'];
+        const tags = [
+            ['💕 Love', '✨ Magic', '💑 Together'],
+            ['🌟 Special', '💝 Precious', '💖 Beautiful'],
+            ['🎉 Joy', '💫 Magical', '💑 Us'],
+            ['✨ Wonderful', '💖 Love', '🌟 Special']
+        ];
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const files = e.target.files;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = document.createElement('img');
+                    img.src = event.target.result;
+                    
+                    const memoryItem = document.createElement('div');
+                    memoryItem.className = 'memory-item';
+                    
+                    const title = memoryTitles[Math.floor(Math.random() * memoryTitles.length)];
+                    const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+                    const tagSet = tags[Math.floor(Math.random() * tags.length)];
+                    
+                    const header = document.createElement('div');
+                    header.className = 'memory-header';
+                    header.innerHTML = `<span class="memory-title">${title}</span><span class="memory-emoji">${emoji}</span>`;
+                    
+                    memoryItem.appendChild(header);
+                    memoryItem.appendChild(img);
+                    
+                    const dateDiv = document.createElement('div');
+                    dateDiv.className = 'memory-date';
+                    dateDiv.textContent = '✨ A beautiful moment captured forever... ✨';
+                    
+                    const p = document.createElement('p');
+                    p.className = 'memory-text';
+                    p.textContent = 'This precious memory will always hold a special place in our hearts. Every detail, every emotion, forever treasured.';
+                    
+                    const tagDiv = document.createElement('div');
+                    tagDiv.className = 'memory-tags';
+                    tagSet.forEach(tag => {
+                        const span = document.createElement('span');
+                        span.className = 'tag';
+                        span.textContent = tag;
+                        tagDiv.appendChild(span);
+                    });
+                    
+                    memoryItem.appendChild(dateDiv);
+                    memoryItem.appendChild(p);
+                    memoryItem.appendChild(tagDiv);
+                    
+                    memoryBook.insertBefore(memoryItem, memoryBook.firstChild);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function animate(time) {
+            requestAnimationFrame(animate);
+            const t = time * 0.001;
+            planetGroup.rotation.y += (targetRotationY - planetGroup.rotation.y) * 0.05;
+            if (autoRotate) targetRotationY += 0.002;
+            hearts.forEach(h => h.update());
+            house.position.y = 10 + Math.sin(t * 0.5) * 0.8;
+            house.rotation.z = Math.sin(t * 0.3) * 0.03;
+            castle.position.y = 8 + Math.sin(t * 0.4 + 1) * 0.6;
+            composer.render();
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate(0);
+    </script>
+</body>
+</html>
